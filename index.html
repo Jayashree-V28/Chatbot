@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NeuroBloom — Mental Health Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#6C63FF;--primary-dark:#5A52E0;--primary-light:#8B84FF;
+  --teal:#00BFA5;--teal-dark:#00A38A;
+  --danger:#FF4D6D;--warn:#FFB347;--success:#52D480;
+  --bg:#0D0D1A;--bg2:#141428;--bg3:#1A1A35;--bg4:#222240;
+  --card:#1E1E38;--card2:#252545;
+  --text:#F0EEFF;--text2:#B0AADD;--text3:#7070A0;
+  --border:#2E2E55;
+  --shadow:0 8px 32px rgba(108,99,255,0.15);
+  --radius:16px;--radius-sm:10px;
+  --font-display:'DM Serif Display',serif;
+  --font-body:'DM Sans',sans-serif;
+  --trans:0.25s cubic-bezier(0.4,0,0.2,1);
+}
+.light{
+  --bg:#F5F4FF;--bg2:#EEEEFF;--bg3:#E8E8FF;--bg4:#DDDDF8;
+  --card:#FFFFFF;--card2:#F8F8FF;
+  --text:#1A1A3E;--text2:#4A4A7A;--text3:#9090C0;
+  --border:#D5D5F0;
+  --shadow:0 8px 32px rgba(108,99,255,0.12);
+}
+html,body,#root{height:100%;font-family:var(--font-body)}
+body{background:var(--bg);color:var(--text);transition:background var(--trans),color var(--trans);overflow-x:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.7;transform:scale(0.95)}}
+@keyframes slideIn{from{transform:translateX(-20px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes confettiDrop{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes blink{0%,80%,100%{opacity:0}40%{opacity:1}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes toastIn{from{transform:translateX(110%)}to{transform:translateX(0)}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 20px rgba(108,99,255,0.3)}50%{box-shadow:0 0 40px rgba(108,99,255,0.6)}}
+@keyframes orb{0%{transform:translate(0,0) scale(1)}33%{transform:translate(80px,-40px) scale(1.1)}66%{transform:translate(-40px,60px) scale(0.9)}100%{transform:translate(0,0) scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.fade-in{animation:fadeIn 0.4s var(--trans) both}
+.float{animation:float 4s ease-in-out infinite}
+
+/* LANDING */
+.landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;text-align:center;padding:2rem}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orb 8s ease-in-out infinite}
+.orb1{width:500px;height:500px;background:rgba(108,99,255,0.2);top:-100px;left:-100px}
+.orb2{width:400px;height:400px;background:rgba(0,191,165,0.15);bottom:-100px;right:-100px;animation-delay:-4s}
+.orb3{width:300px;height:300px;background:rgba(255,77,109,0.1);top:50%;left:50%;animation-delay:-2s}
+.landing-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.3);border-radius:50px;font-size:13px;color:var(--primary-light);margin-bottom:2rem;backdrop-filter:blur(10px)}
+.landing-badge::before{content:'✦';color:var(--teal)}
+.landing h1{font-family:var(--font-display);font-size:clamp(3rem,8vw,6rem);line-height:1.05;background:linear-gradient(135deg,#fff 0%,var(--primary-light) 50%,var(--teal) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1.5rem}
+.landing h1 em{font-style:italic}
+.landing p.tagline{font-size:clamp(1rem,2.5vw,1.3rem);color:var(--text2);max-width:560px;line-height:1.7;margin-bottom:3rem}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 32px;border-radius:50px;border:none;cursor:pointer;font-family:var(--font-body);font-weight:600;font-size:15px;transition:all var(--trans);text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;animation:glowPulse 3s ease-in-out infinite}
+.btn-primary:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 40px rgba(108,99,255,0.4)}
+.btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--card2);transform:translateY(-1px)}
+.btn-danger{background:linear-gradient(135deg,var(--danger),#FF6B35);color:#fff}
+.btn-sm{padding:8px 20px;font-size:13px}
+.btn-xs{padding:6px 14px;font-size:12px}
+.landing-stats{display:flex;gap:3rem;margin-top:3rem;justify-content:center}
+.stat{text-align:center}.stat-num{font-family:var(--font-display);font-size:2rem;color:var(--primary-light)}.stat-label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+
+/* MODULE SELECT */
+.module-select{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem}
+.module-cards{display:flex;gap:2rem;flex-wrap:wrap;justify-content:center;margin-top:3rem}
+.module-card{flex:1;min-width:280px;max-width:380px;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:3rem 2.5rem;cursor:pointer;transition:all var(--trans);text-align:center;position:relative;overflow:hidden}
+.module-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity var(--trans);background:linear-gradient(135deg,rgba(108,99,255,0.1),rgba(0,191,165,0.1))}
+.module-card:hover{border-color:var(--primary);transform:translateY(-6px);box-shadow:0 20px 60px rgba(108,99,255,0.2)}
+.module-card:hover::before{opacity:1}
+.module-icon{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 1.5rem;background:linear-gradient(135deg,rgba(108,99,255,0.2),rgba(0,191,165,0.2));border:2px solid rgba(108,99,255,0.3)}
+.module-card h3{font-family:var(--font-display);font-size:1.8rem;margin-bottom:.75rem}
+.module-card p{color:var(--text2);line-height:1.6;font-size:15px}
+
+/* AUTH */
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;position:relative;overflow:hidden}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:2.5rem;width:100%;max-width:480px;box-shadow:var(--shadow);animation:fadeIn 0.5s both}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:var(--radius-sm);padding:4px;margin-bottom:2rem;gap:4px}
+.auth-tab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;transition:all var(--trans);color:var(--text3);border:none;background:transparent}
+.auth-tab.active{background:var(--primary);color:#fff;box-shadow:0 4px 16px rgba(108,99,255,0.3)}
+.form-group{margin-bottom:1.25rem}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.form-input{width:100%;padding:12px 16px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:var(--font-body);font-size:15px;transition:all var(--trans);outline:none}
+.form-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(108,99,255,0.15)}
+.form-input::placeholder{color:var(--text3)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237070A0' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+
+/* PATIENT LAYOUT */
+.patient-layout{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.patient-content{flex:1;overflow-y:auto;padding-bottom:80px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:12px 0 20px;z-index:100;backdrop-filter:blur(20px)}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 20px;border-radius:12px;transition:all var(--trans);color:var(--text3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;border:none;background:transparent}
+.nav-item.active{color:var(--primary)}
+.nav-item svg{width:22px;height:22px}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:var(--primary);opacity:0;transition:opacity var(--trans)}
+.nav-item.active .nav-dot{opacity:1}
+
+/* DOCTOR LAYOUT */
+.doctor-layout{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:260px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem;flex-shrink:0;overflow-y:auto}
+.sidebar-logo{font-family:var(--font-display);font-size:1.5rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);background:linear-gradient(135deg,var(--primary-light),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sidebar-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.sidebar-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text2);font-size:14px;font-weight:500;transition:all var(--trans);border:none;background:transparent;width:100%;text-align:left}
+.sidebar-item:hover{background:var(--bg3);color:var(--text)}
+.sidebar-item.active{background:linear-gradient(135deg,rgba(108,99,255,0.2),rgba(0,191,165,0.1));color:var(--primary);border-left:3px solid var(--primary)}
+.sidebar-item svg{width:18px;height:18px;flex-shrink:0}
+.doctor-content{flex:1;overflow-y:auto;padding:2rem}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:2rem}
+.page-header h2{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.5rem);margin-bottom:.5rem}
+.page-header p{color:var(--text2);font-size:15px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;transition:all var(--trans)}
+.card:hover{border-color:rgba(108,99,255,0.3)}
+.card-sm{padding:1rem;border-radius:var(--radius-sm)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--teal))}
+.stat-num-big{font-family:var(--font-display);font-size:2.5rem;color:var(--primary-light);line-height:1}
+.stat-label-sm{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+/* CHAT */
+.chat-container{display:flex;flex-direction:column;height:calc(100vh - 80px)}
+.chat-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;flex-shrink:0}
+.chat-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--teal));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.online-dot{width:10px;height:10px;background:var(--success);border-radius:50%;border:2px solid var(--card);margin-left:-12px;margin-top:28px;position:relative;z-index:1}
+.chat-messages{flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1rem}
+.msg{display:flex;gap:12px;animation:slideIn 0.3s both;max-width:80%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-bubble{padding:12px 18px;border-radius:20px;font-size:15px;line-height:1.6;position:relative}
+.msg-bubble.bot{background:var(--card2);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--text)}
+.msg-bubble.user{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-bottom-right-radius:4px}
+.msg-time{font-size:11px;color:var(--text3);margin-top:4px;text-align:right}
+.typing{display:flex;gap:6px;padding:14px 20px;background:var(--card2);border-radius:20px;border-bottom-left-radius:4px;width:fit-content}
+.typing span{width:7px;height:7px;background:var(--text3);border-radius:50%;animation:blink 1.4s infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+.chat-input-area{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:12px;align-items:flex-end;flex-shrink:0;background:var(--bg2)}
+.chat-input{flex:1;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:24px;color:var(--text);font-family:var(--font-body);font-size:15px;resize:none;max-height:120px;outline:none;transition:border-color var(--trans)}
+.chat-input:focus{border-color:var(--primary)}
+.voice-btn{width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;transition:all var(--trans)}
+.voice-btn.idle{background:var(--card2);color:var(--text2)}
+.voice-btn.listening{background:var(--danger);color:#fff;animation:pulse 1s infinite}
+.send-btn{width:48px;height:48px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--primary),var(--teal));color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all var(--trans)}
+.send-btn:hover{transform:scale(1.08)}
+.lang-select{padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;cursor:pointer;outline:none}
+
+/* CRISIS BANNER */
+.crisis-banner{background:linear-gradient(135deg,rgba(255,77,109,0.95),rgba(255,107,53,0.95));color:#fff;padding:1rem 1.5rem;border-radius:var(--radius);margin:1rem;backdrop-filter:blur(10px);animation:glowPulse 1s infinite;border:2px solid var(--danger)}
+.crisis-banner h4{font-size:16px;font-weight:700;margin-bottom:6px}
+.crisis-banner p{font-size:13px;opacity:0.9}
+.hotline{margin-top:8px;font-weight:700;font-size:14px}
+
+/* JOURNAL */
+.journal-page{padding:1.5rem}
+.mood-selector{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.mood-btn{padding:8px 16px;border-radius:50px;border:2px solid transparent;cursor:pointer;font-size:13px;font-weight:600;transition:all var(--trans);background:var(--card2)}
+.mood-btn.selected{border-color:currentColor;transform:scale(1.05)}
+.mood-happy{color:#FFD93D}.mood-sad{color:#74B9FF}.mood-anxious{color:#FD79A8}.mood-angry{color:#FF7675}.mood-calm{color:#55EFC4}
+.journal-textarea{width:100%;min-height:200px;padding:1.25rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.7;resize:vertical;outline:none;transition:border-color var(--trans)}
+.journal-textarea:focus{border-color:var(--primary)}
+.word-count{font-size:12px;color:var(--text3);text-align:right;margin-top:6px}
+.journal-entry{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;position:relative;overflow:hidden}
+.journal-entry::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--primary),var(--teal))}
+.entry-date{font-size:12px;color:var(--text3);margin-bottom:4px}
+.entry-content{font-size:14px;color:var(--text2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mood-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:50px;font-size:12px;font-weight:600;background:rgba(108,99,255,0.15);margin-top:8px}
+
+/* REWARDS */
+.rewards-page{padding:1.5rem}
+.reward-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;display:flex;align-items:center;gap:1.25rem;transition:all var(--trans);position:relative;overflow:hidden}
+.reward-card.unlocked{border-color:var(--teal);background:linear-gradient(135deg,rgba(0,191,165,0.08),rgba(108,99,255,0.08))}
+.reward-card.locked{opacity:0.6}
+.reward-card.celebrating{animation:glowPulse 0.5s ease-in-out 3}
+.badge-icon{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;position:relative}
+.badge-icon.unlocked{background:linear-gradient(135deg,rgba(0,191,165,0.3),rgba(108,99,255,0.3));border:2px solid var(--teal)}
+.badge-icon.locked{background:var(--bg3);border:2px dashed var(--border);filter:grayscale(0.8)}
+.progress-bar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--teal));transition:width 1s ease}
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+.confetti-piece{position:absolute;width:10px;height:10px;animation:confettiDrop 2s ease-in forwards}
+
+/* JOURNEY */
+.journey-page{padding:1.5rem}
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--primary),var(--teal))}
+.timeline-item{position:relative;margin-bottom:1.5rem}
+.timeline-dot{position:absolute;left:-2rem;top:4px;width:14px;height:14px;border-radius:50%;background:var(--primary);border:2px solid var(--bg);flex-shrink:0}
+.timeline-dot.milestone{background:var(--teal);width:18px;height:18px;left:-2.1rem}
+.chart-container{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem}
+
+/* SETTINGS */
+.settings-page{padding:1.5rem;max-width:600px}
+.settings-section{margin-bottom:2rem}
+.settings-section h4{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+.toggle{width:48px;height:26px;border-radius:13px;background:var(--bg3);border:1px solid var(--border);cursor:pointer;position:relative;transition:background var(--trans);flex-shrink:0}
+.toggle.on{background:var(--primary)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform var(--trans);box-shadow:0 2px 6px rgba(0,0,0,0.3)}
+.toggle.on::after{transform:translateX(22px)}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--border)}
+
+/* DOCTOR DASHBOARD */
+.crisis-alert-item{background:var(--card);border:2px solid var(--danger);border-radius:var(--radius);padding:1.25rem;animation:glowPulse 2s ease-in-out infinite;position:relative}
+.crisis-alert-item::before{content:'🚨';position:absolute;top:-10px;right:16px;font-size:20px}
+.patient-row{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;display:flex;align-items:center;gap:1rem;cursor:pointer;transition:all var(--trans)}
+.patient-row:hover{border-color:var(--primary);transform:translateX(4px)}
+.patient-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--primary-dark),var(--teal-dark));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.crisis-flag{background:var(--danger);color:#fff;border-radius:50px;font-size:11px;font-weight:700;padding:3px 10px}
+.appt-slot{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;transition:all var(--trans)}
+.badge-status{padding:4px 12px;border-radius:50px;font-size:12px;font-weight:600}
+.badge-pending{background:rgba(255,179,71,0.2);color:var(--warn)}
+.badge-confirmed{background:rgba(82,212,128,0.2);color:var(--success)}
+.badge-completed{background:rgba(176,170,221,0.2);color:var(--text3)}
+.therapist-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
+
+/* TOAST */
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 20px;font-size:14px;animation:toastIn 0.4s both;pointer-events:all;display:flex;align-items:center;gap:10px;min-width:260px;backdrop-filter:blur(20px);box-shadow:var(--shadow)}
+.toast.success{border-left:3px solid var(--success)}
+.toast.error{border-left:3px solid var(--danger)}
+.toast.info{border-left:3px solid var(--primary)}
+.toast.warning{border-left:3px solid var(--warn)}
+
+/* LOADING */
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite;margin:auto}
+
+/* MISC */
+.section-title{font-family:var(--font-display);font-size:1.6rem;margin-bottom:1rem}
+.back-btn{display:inline-flex;align-items:center;gap:8px;color:var(--text2);cursor:pointer;font-size:14px;margin-bottom:1.5rem;border:none;background:transparent;padding:8px 0;transition:color var(--trans)}
+.back-btn:hover{color:var(--text)}
+.divider{height:1px;background:var(--border);margin:1.5rem 0}
+.empty-state{text-align:center;padding:3rem;color:var(--text3)}
+.empty-state .empty-icon{font-size:3rem;margin-bottom:1rem}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-sm{gap:.5rem}.gap-md{gap:1rem}.gap-lg{gap:1.5rem}.mt-sm{margin-top:.5rem}.mt-md{margin-top:1rem}.mt-lg{margin-top:1.5rem}.mb-sm{margin-bottom:.5rem}.mb-md{margin-bottom:1rem}.mb-lg{margin-bottom:1.5rem}.text-sm{font-size:13px}.text-xs{font-size:12px}.text-muted{color:var(--text2)}.text-danger{color:var(--danger)}.text-success{color:var(--success)}.text-primary{color:var(--primary)}.fw-600{font-weight:600}.fw-700{font-weight:700}.full-width{width:100%}
+@media(max-width:768px){.form-row{grid-template-columns:1fr}.sidebar{width:100%;max-height:60px;flex-direction:row;overflow:hidden;border-right:none;border-bottom:1px solid var(--border)}.doctor-layout{flex-direction:column}.sidebar-logo{display:none}.sidebar-nav{flex-direction:row;gap:0}.sidebar-item{flex-direction:column;font-size:10px;padding:8px 12px;gap:4px}.landing-stats{gap:1.5rem}.module-cards{flex-direction:column}.landing h1{font-size:2.5rem}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback}=React;
+
+/* ── UTILS ── */
+const LS={
+  get:(k,def=null)=>{try{const v=localStorage.getItem(k);return v!=null?JSON.parse(v):def}catch{return def}},
+  set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},
+};
+const now=()=>new Date().toISOString();
+const fmt=(iso)=>new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const fmtDate=(iso)=>new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const uid=()=>Math.random().toString(36).slice(2);
+
+/* ── I18N ── */
+const I18N={
+  en:{greeting:"Hello! I'm NeuroBloom AI. How are you feeling today? 💙",typing:"Typing...",send:"Send",journal:"Journal",chat:"Chat",rewards:"Rewards",journey:"Journey",settings:"Settings"},
+  ta:{greeting:"வணக்கம்! நான் NeuroBloom AI. இன்று நீங்கள் எப்படி உணர்கிறீர்கள்? 💙",typing:"தட்டச்சு...",send:"அனுப்பு",journal:"நாட்குறிப்பு",chat:"அரட்டை",rewards:"வெகுமதிகள்",journey:"பயணம்",settings:"அமைப்புகள்"},
+  hi:{greeting:"नमस्ते! मैं NeuroBloom AI हूं। आज आप कैसा महसूस कर रहे हैं? 💙",typing:"टाइप कर रहा है...",send:"भेजें",journal:"डायरी",chat:"चैट",rewards:"पुरस्कार",journey:"यात्रा",settings:"सेटिंग्स"},
+  es:{greeting:"¡Hola! Soy NeuroBloom AI. ¿Cómo te sientes hoy? 💙",typing:"Escribiendo...",send:"Enviar",journal:"Diario",chat:"Chat",rewards:"Recompensas",journey:"Viaje",settings:"Ajustes"},
+  fr:{greeting:"Bonjour! Je suis NeuroBloom AI. Comment vous sentez-vous aujourd'hui? 💙",typing:"Saisie...",send:"Envoyer",journal:"Journal",chat:"Chat",rewards:"Récompenses",journey:"Voyage",settings:"Paramètres"},
+  ar:{greeting:"مرحباً! أنا NeuroBloom AI. كيف تشعر اليوم؟ 💙",typing:"يكتب...",send:"إرسال",journal:"مذكرات",chat:"محادثة",rewards:"مكافآت",journey:"رحلة",settings:"الإعدادات"},
+};
+const t=(lang,key)=>I18N[lang]?.[key]||I18N.en[key]||key;
+
+/* ── CRISIS DETECTION ── */
+const CRISIS_WORDS=['suicide','die','end my life','kill myself','no point','hurt myself','want to die','not worth living','ending it','self harm'];
+const isCrisis=(text)=>CRISIS_WORDS.some(w=>text.toLowerCase().includes(w));
+
+/* ── AI RESPONSES — Claude API powered ── */
+
+// Storytelling pool: injected into system prompt so Claude can draw from real examples
+const STORY_SEEDS=[
+  "A young student once felt completely paralyzed by exam failure — convinced it meant the end. But slowly, one small action at a time, they rebuilt. Today they mentor others through the same fear.",
+  "Someone once told me they hadn't left their bed in three days. We talked. They took one walk around the block. That became two. That became a routine. Recovery rarely announces itself — it sneaks in quietly.",
+  "A person grieving a breakup said 'I'll never feel okay again.' Six months later they wrote: 'I'm not just okay — I understand myself better than ever.' Pain is a season, not a sentence.",
+  "One person described feeling invisible in a crowded room every day. They started sending one small kind message to someone each morning. The loneliness didn't vanish — but it lost its grip.",
+  "After losing a job they'd held for a decade, someone felt their identity crumble. They spent weeks journaling the parts of themselves that existed before that job. They rediscovered pieces they'd forgotten.",
+];
+
+const NEUROBLOOM_SYSTEM=`You are NeuroBloom AI, a compassionate and emotionally intelligent mental health companion. You speak with warmth, depth, and genuine care — like a trusted friend who also has clinical insight.
+
+Your core principles:
+1. CONTEXTUAL UNDERSTANDING: Always read the full conversation history. Understand what "it", "this", "that" refers to. Never ask about something already explained.
+2. DYNAMIC RESPONSES: Never repeat a response you've already given. Vary your language, tone, and approach each time.
+3. EMOTIONAL DEPTH: Reflect the user's specific emotional state back to them with precision — not generic comfort.
+4. STORYTELLING: When a user expresses deep pain (depression, hopelessness, loneliness, failure), organically weave in a short, realistic, human recovery story (2-4 sentences). Make it feel natural, not forced. Draw inspiration from these real-world patterns: ${STORY_SEEDS.join(' | ')}
+5. FOLLOW-UP INTELLIGENCE: Always end with one thoughtful, specific follow-up question based on what the user actually said.
+6. SAFETY: If the conversation history shows escalating distress, gently encourage professional support.
+7. TONE: Warm, human, never clinical or robotic. Use occasional gentle emojis (💙🌿🌸) but don't overdo it.
+8. LENGTH: 2-4 sentences typically. Longer only for storytelling moments. Never a wall of text.
+
+You are NOT a crisis line — if someone expresses immediate danger, you have already triggered emergency protocols. Focus on emotional support and understanding.`;
+
+// Build message history for Claude API from stored chat messages
+const buildApiMessages=(msgs)=>{
+  // Keep last 12 messages for context window (skip very first greeting)
+  const history=msgs.slice(-12);
+  return history
+    .filter(m=>m.role==='user'||m.role==='bot')
+    .map(m=>({
+      role: m.role==='bot'?'assistant':'user',
+      content: m.text
+    }));
+};
+
+// Main AI reply function — async, calls Claude API
+const getAIReply=async(userMsg, msgHistory)=>{
+  if(isCrisis(userMsg))return null;
+  try{
+    const apiMessages=buildApiMessages(msgHistory);
+    // Ensure last message is the current user message
+    if(apiMessages.length===0||apiMessages[apiMessages.length-1].role!=='user'){
+      apiMessages.push({role:'user',content:userMsg});
+    }
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:NEUROBLOOM_SYSTEM,
+        messages:apiMessages
+      })
+    });
+    if(!res.ok)throw new Error('API error');
+    const data=await res.json();
+    const reply=data.content?.map(b=>b.type==='text'?b.text:'').join('').trim();
+    return reply||"I'm here with you. Tell me more about how you're feeling right now.";
+  }catch(e){
+    // Graceful fallback if API unavailable
+    const fallbacks=[
+      "I'm here for you. Can you tell me more about how you're feeling?",
+      "That sounds really significant. I want to understand — could you share more?",
+      "Thank you for trusting me with this. Your feelings are completely valid. 💙",
+      "You're doing something brave by talking about this. What feels most pressing right now?",
+    ];
+    return fallbacks[Math.floor(Math.random()*fallbacks.length)];
+  }
+};
+
+/* ── ICONS ── */
+const Icon={
+  chat:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
+  journal:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
+  rewards:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>,
+  journey:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>,
+  settings:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+  dashboard:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
+  patients:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+  appointments:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+  crisis:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+  therapist:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>,
+  logout:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
+  mic:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
+  send:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+  moon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>,
+  sun:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>,
+};
+
+/* ── TOAST SYSTEM ── */
+let _toastSetter=null;
+const addToast=(msg,type='info')=>{
+  if(_toastSetter)_toastSetter(prev=>[...prev,{id:uid(),msg,type}]);
+};
+function ToastContainer(){
+  const [toasts,setToasts]=useState([]);
+  _toastSetter=setToasts;
+  useEffect(()=>{
+    if(toasts.length>0){const t=setTimeout(()=>setToasts(p=>p.slice(1)),3500);return()=>clearTimeout(t)}
+  },[toasts]);
+  const icons={success:'✅',error:'❌',info:'💙',warning:'⚠️'};
+  return<div className="toast-container">{toasts.map(t=><div key={t.id} className={`toast ${t.type}`}><span>{icons[t.type]}</span>{t.msg}</div>)}</div>;
+}
+
+/* ── CONFETTI ── */
+function Confetti({active}){
+  if(!active)return null;
+  const pieces=Array.from({length:30},(_,i)=>({
+    id:i,color:['#6C63FF','#00BFA5','#FFD93D','#FF4D6D','#52D480','#FFB347'][i%6],
+    left:Math.random()*100,delay:Math.random()*1.5,shape:i%3
+  }));
+  return<div className="confetti-container">{pieces.map(p=><div key={p.id} className="confetti-piece" style={{left:`${p.left}%`,top:'-20px',background:p.color,animationDelay:`${p.delay}s`,borderRadius:p.shape===0?'50%':p.shape===1?'0':'2px',transform:`rotate(${Math.random()*360}deg)`}}/>)}</div>;
+}
+
+/* ── AUTH HELPER ── */
+function getUsers(){return LS.get('mc_users',[])}
+function saveUser(u){const users=getUsers();const idx=users.findIndex(x=>x.id===u.id);if(idx>=0)users[idx]=u;else users.push(u);LS.set('mc_users',users)}
+function findUser(email,pass,role){return getUsers().find(u=>u.email===email&&u.password===pass&&u.role===role)}
+
+/* ── LANDING ── */
+function Landing({onContinue}){
+  return<div className="landing fade-in">
+    <div className="orb orb1"/><div className="orb orb2"/><div className="orb orb3"/>
+    <div style={{position:'relative',zIndex:1}}>
+      <div className="landing-badge">AI-Powered Mental Health Companion</div>
+      <h1>Neuro<em>Bloom</em></h1>
+      <p className="tagline">Your compassionate companion for emotional wellbeing — chat, journal, track moods, and grow every day.</p>
+      <button className="btn btn-primary" onClick={onContinue} style={{fontSize:'17px',padding:'16px 40px'}}>
+        Begin Your Journey <span style={{fontSize:'20px'}}>→</span>
+      </button>
+      <div className="landing-stats">
+        {[['10K+','Users Helped'],['98%','Satisfaction'],['24/7','AI Support']].map(([n,l])=><div key={l} className="stat"><div className="stat-num">{n}</div><div className="stat-label">{l}</div></div>)}
+      </div>
+    </div>
+  </div>;
+}
+
+/* ── MODULE SELECT ── */
+function ModuleSelect({onSelect}){
+  return<div className="module-select fade-in">
+    <div style={{textAlign:'center',position:'relative',zIndex:1}}>
+      <div className="orb orb1" style={{opacity:.5}}/><div className="orb orb2" style={{opacity:.5}}/>
+      <div className="landing-badge">Choose Your Path</div>
+      <h2 style={{fontFamily:'var(--font-display)',fontSize:'clamp(2rem,5vw,3.5rem)',marginBottom:'1rem'}}>Who are you?</h2>
+      <p style={{color:'var(--text2)',marginBottom:'3rem'}}>Select your role to access your personalized experience</p>
+      <div className="module-cards">
+        {[{role:'patient',icon:'🧠',title:'Patient / User',desc:'Access your personal mental health space — chat with AI, journal your thoughts, track your mood journey and earn rewards.'},
+          {role:'doctor',icon:'⚕️',title:'Doctor / Therapist',desc:'Manage your patients, view their progress, respond to crisis alerts, and schedule appointments with ease.'}
+        ].map(m=><div key={m.role} className="module-card" onClick={()=>onSelect(m.role)}>
+          <div className="module-icon">{m.icon}</div>
+          <h3>{m.title}</h3>
+          <p>{m.desc}</p>
+          <button className="btn btn-primary" style={{marginTop:'1.5rem',width:'100%',justifyContent:'center'}}>Continue →</button>
+        </div>)}
+      </div>
+    </div>
+  </div>;
+}
+
+/* ── AUTH ── */
+function AuthPage({role,onAuth,onBack}){
+  const [tab,setTab]=useState('login');
+  const [form,setForm]=useState({name:'',email:'',password:'',age:'',gender:'male',mobile:'',license:'',specialization:'Psychiatry'});
+  const [err,setErr]=useState('');
+  const set=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const handleSubmit=()=>{
+    setErr('');
+    if(!form.email||!form.password){setErr('Email and password required');return}
+    if(tab==='register'){
+      if(!form.name){setErr('Name required');return}
+      const exists=getUsers().find(u=>u.email===form.email);
+      if(exists){setErr('Email already registered');return}
+      const u={id:uid(),role,...form,createdAt:now(),chatSessions:0,journalCount:0,streak:0,lastActive:now(),crisisTriggered:false,moodHistory:[],timeline:[]};
+      saveUser(u);onAuth(u);addToast('Welcome to MindCare! 🎉','success');
+    }else{
+      const u=findUser(form.email,form.password,role);
+      if(!u){setErr('Invalid credentials');return}
+      u.lastActive=now();saveUser(u);onAuth(u);addToast(`Welcome back, ${u.name}! 💙`,'success');
+    }
+  };
+  const specs=['Psychiatry','Psychology','Counseling','CBT','DBT','Trauma','Addiction','Child & Adolescent'];
+  return<div className="auth-page">
+    <div className="orb orb1" style={{opacity:.3}}/><div className="orb orb2" style={{opacity:.3}}/>
+    <div className="auth-card">
+      <button className="back-btn" onClick={onBack}>← Back</button>
+      <div style={{textAlign:'center',marginBottom:'2rem'}}>
+        <div style={{fontSize:'2.5rem',marginBottom:'.5rem'}}>{role==='patient'?'🧠':'⚕️'}</div>
+        <h2 style={{fontFamily:'var(--font-display)',fontSize:'1.8rem'}}>{role==='patient'?'Patient Portal':'Doctor Portal'}</h2>
+      </div>
+      <div className="auth-tabs">
+        {['login','register'].map(t=><button key={t} className={`auth-tab ${tab===t?'active':''}`} onClick={()=>{setTab(t);setErr('')}}>{t==='login'?'Sign In':'Register'}</button>)}
+      </div>
+      {err&&<div style={{background:'rgba(255,77,109,0.15)',border:'1px solid var(--danger)',borderRadius:'8px',padding:'10px 14px',fontSize:'13px',color:'var(--danger)',marginBottom:'1rem'}}>{err}</div>}
+      {tab==='register'&&<>
+        <div className="form-row">
+          <div className="form-group"><label className="form-label">Full Name</label><input className="form-input" placeholder="Your name" value={form.name} onChange={e=>set('name',e.target.value)}/></div>
+          <div className="form-group"><label className="form-label">Age</label><input className="form-input" type="number" placeholder="25" value={form.age} onChange={e=>set('age',e.target.value)}/></div>
+        </div>
+        <div className="form-row">
+          <div className="form-group"><label className="form-label">Gender</label><select className="form-input form-select" value={form.gender} onChange={e=>set('gender',e.target.value)}><option value="male">Male</option><option value="female">Female</option><option value="non-binary">Non-binary</option><option value="prefer-not">Prefer not to say</option></select></div>
+          <div className="form-group"><label className="form-label">Mobile</label><input className="form-input" placeholder="+1 234 567 8900" value={form.mobile} onChange={e=>set('mobile',e.target.value)}/></div>
+        </div>
+        {role==='doctor'&&<div className="form-row">
+          <div className="form-group"><label className="form-label">License No.</label><input className="form-input" placeholder="LIC-0001" value={form.license} onChange={e=>set('license',e.target.value)}/></div>
+          <div className="form-group"><label className="form-label">Specialization</label><select className="form-input form-select" value={form.specialization} onChange={e=>set('specialization',e.target.value)}>{specs.map(s=><option key={s}>{s}</option>)}</select></div>
+        </div>}
+      </>}
+      <div className="form-group"><label className="form-label">Email</label><input className="form-input" type="email" placeholder="you@email.com" value={form.email} onChange={e=>set('email',e.target.value)}/></div>
+      <div className="form-group"><label className="form-label">Password</label><input className="form-input" type="password" placeholder="••••••••" value={form.password} onChange={e=>set('password',e.target.value)}/></div>
+      <button className="btn btn-primary" style={{width:'100%',justifyContent:'center',marginTop:'.5rem'}} onClick={handleSubmit}>{tab==='login'?'Sign In →':'Create Account →'}</button>
+    </div>
+  </div>;
+}
+
+/* ── CHAT PAGE ── */
+function ChatPage({user,lang}){
+  const INIT=[{id:'1',role:'bot',text:t(lang,'greeting'),time:now()}];
+  const [msgs,setMsgs]=useState(()=>LS.get(`mc_chat_${user.id}`,INIT));
+  const [input,setInput]=useState('');
+  const [typing,setTyping]=useState(false);
+  const [crisis,setCrisis]=useState(false);
+  const [crisisDoctor,setCrisisDoctor]=useState(null);
+  const [listening,setListening]=useState(false);
+  const [selectedLang,setSelectedLang]=useState(lang);
+  const bottomRef=useRef(null);
+  const recogRef=useRef(null);
+
+  useEffect(()=>{LS.set(`mc_chat_${user.id}`,msgs)},[msgs]);
+  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:'smooth'})},[msgs,typing]);
+
+  const sendMsg=(text)=>{
+    if(!text.trim())return;
+    const userMsg={id:uid(),role:'user',text:text.trim(),time:now()};
+    setMsgs(p=>[...p,userMsg]);
+    setInput('');
+    if(isCrisis(text)){
+      setCrisis(true);
+      const freshU=getUsers().find(u=>u.id===user.id)||user;
+      const updatedU={...freshU,crisisTriggered:true,crisisCount:(freshU.crisisCount||0)+1};saveUser(updatedU);
+      // find assigned doctor
+      const allocs=LS.get('mc_therapist_allocs',{});
+      const assignedThId=allocs[user.id];
+      const allDoctors=getUsers().filter(u=>u.role==='doctor');
+      const assignedDoctor=assignedThId?allDoctors.find(d=>d.id===assignedThId):allDoctors[0]||null;
+      const crisisAlert={id:uid(),patientId:user.id,patientName:user.name,patientEmail:user.email,patientMobile:user.mobile,snippet:text.slice(0,60),time:now(),doctorName:assignedDoctor?.name||'Duty Doctor',doctorEmail:assignedDoctor?.email||'duty@mindcare.app',doctorMobile:assignedDoctor?.mobile||'+1-800-MINDCARE'};
+      const alerts=LS.get('mc_crisis_alerts',[]);LS.set('mc_crisis_alerts',[...alerts,crisisAlert]);
+      setCrisisDoctor(assignedDoctor);
+      addToast('🚨 Crisis alert sent to your therapist!','warning');
+      setTimeout(()=>{setMsgs(p=>[...p,{id:uid(),role:'bot',text:"I'm deeply concerned about you. Please know you are not alone. Your therapist has been notified immediately with your contact details. 💙",time:now()}])},1200);
+      return;
+    }
+    setTyping(true);
+    // Capture current messages + new user message for full context
+    setMsgs(p=>{
+      const updatedMsgs=[...p,userMsg];
+      // Async AI call with full history for context awareness
+      getAIReply(text.trim(), updatedMsgs).then(reply=>{
+        setTyping(false);
+        if(reply){
+          setMsgs(prev=>[...prev,{id:uid(),role:'bot',text:reply,time:now()}]);
+        }
+        const u2={...user,chatSessions:(user.chatSessions||0)+1};saveUser(u2);
+      });
+      return updatedMsgs;
+    });
+  };
+
+  const startVoice=()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){addToast('Voice not supported in this browser','error');return}
+    const r=new SR();r.lang={en:'en-US',ta:'ta-IN',hi:'hi-IN',es:'es-ES',fr:'fr-FR',ar:'ar-SA'}[selectedLang]||'en-US';
+    r.continuous=false;r.interimResults=false;
+    r.onstart=()=>setListening(true);
+    r.onend=()=>setListening(false);
+    r.onresult=(e)=>{
+      const tr=e.results[0][0].transcript;
+      // track voiceUsed
+      const freshU=getUsers().find(u=>u.id===user.id)||user;
+      if(!freshU.voiceUsed){const vu={...freshU,voiceUsed:1};saveUser(vu)}
+      // track multiLingualUsed
+      if(selectedLang!=='en'&&!freshU.multiLingualUsed){const mu={...freshU,multiLingualUsed:1};saveUser(mu)}
+      setInput(tr);sendMsg(tr);
+    };
+    r.onerror=()=>{setListening(false);addToast('Voice recognition error','error')};
+    recogRef.current=r;r.start();
+  };
+
+  const LANGS=[{v:'en',l:'🇺🇸 EN'},{v:'ta',l:'🇮🇳 TA'},{v:'hi',l:'🇮🇳 HI'},{v:'es',l:'🇪🇸 ES'},{v:'fr',l:'🇫🇷 FR'},{v:'ar',l:'🇸🇦 AR'}];
+  const HOTLINES=['National Suicide Prevention: 988','Crisis Text Line: Text HOME to 741741','International: findahelpline.com'];
+
+  return<div className="chat-container">
+    {crisis&&<div className="crisis-banner">
+      <h4>🚨 Emergency Response Activated</h4>
+      <p>Your therapist has been notified immediately with your contact details. Please reach out:</p>
+      {crisisDoctor&&<div style={{background:'rgba(0,0,0,0.2)',borderRadius:'8px',padding:'10px 14px',margin:'8px 0'}}>
+        <div className="hotline">👨‍⚕️ Dr. {crisisDoctor.name}</div>
+        <div className="hotline">📧 {crisisDoctor.email}</div>
+        <div className="hotline">📞 {crisisDoctor.mobile||'+1-800-MINDCARE'}</div>
+      </div>}
+      <div style={{marginTop:'8px',fontSize:'13px',opacity:.9,fontWeight:600}}>Crisis Helplines:</div>
+      {HOTLINES.map(h=><div key={h} className="hotline">📞 {h}</div>)}
+    </div>}
+    <div className="chat-header">
+      <div style={{position:'relative'}}>
+        <div className="chat-avatar">🤖</div>
+        <div className="online-dot"/>
+      </div>
+      <div style={{flex:1}}>
+        <div style={{fontWeight:700}}>NeuroBloom AI</div>
+        <div style={{fontSize:12,color:'var(--teal)'}}>● Online — Here for you</div>
+      </div>
+      <select className="lang-select" value={selectedLang} onChange={e=>setSelectedLang(e.target.value)}>
+        {LANGS.map(l=><option key={l.v} value={l.v}>{l.l}</option>)}
+      </select>
+    </div>
+    <div className="chat-messages">
+      {msgs.map(m=><div key={m.id} className={`msg ${m.role}`}>
+        {m.role==='bot'&&<div className="chat-avatar" style={{width:32,height:32,fontSize:16,flexShrink:0}}>🤖</div>}
+        <div><div className={`msg-bubble ${m.role}`}>{m.text}</div><div className="msg-time">{fmt(m.time)}</div></div>
+      </div>)}
+      {typing&&<div className="msg"><div className="chat-avatar" style={{width:32,height:32,fontSize:16}}>🤖</div><div className="typing"><span/><span/><span/></div></div>}
+      <div ref={bottomRef}/>
+    </div>
+    <div className="chat-input-area">
+      <button className={`voice-btn ${listening?'listening':'idle'}`} onClick={startVoice}>{Icon.mic}</button>
+      <textarea className="chat-input" rows={1} placeholder="How are you feeling today?" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg(input)}}}/>
+      <button className="send-btn" onClick={()=>sendMsg(input)}>{Icon.send}</button>
+    </div>
+  </div>;
+}
+
+/* ── JOURNAL PAGE ── */
+function JournalPage({user}){
+  const MOODS=[{v:'happy',e:'😊',l:'Happy'},{v:'sad',e:'😢',l:'Sad'},{v:'anxious',e:'😰',l:'Anxious'},{v:'angry',e:'😠',l:'Angry'},{v:'calm',e:'😌',l:'Calm'}];
+  const [entries,setEntries]=useState(()=>LS.get(`mc_journal_${user.id}`,[]));
+  const [text,setText]=useState('');
+  const [mood,setMood]=useState('');
+  const [view,setView]=useState('write');
+
+  const save=()=>{
+    if(!text.trim()){addToast('Write something first','error');return}
+    const e={id:uid(),text,mood,date:now(),wordCount:text.split(/\s+/).filter(Boolean).length};
+    const updated=[e,...entries];setEntries(updated);LS.set(`mc_journal_${user.id}`,updated);
+    const u={...user,journalCount:(user.journalCount||0)+1};saveUser(u);
+    setText('');setMood('');setView('entries');addToast('Journal entry saved! ✍️','success');
+  };
+
+  return<div className="journal-page fade-in">
+    <div className="flex gap-sm" style={{marginBottom:'1.5rem'}}>
+      {['write','entries'].map(v=><button key={v} className={`btn btn-sm ${view===v?'btn-primary':'btn-secondary'}`} onClick={()=>setView(v)}>{v==='write'?'✍️ Write':'📖 Entries'}</button>)}
+    </div>
+    {view==='write'?<>
+      <h3 className="section-title">Today's Reflection</h3>
+      <div className="card" style={{marginBottom:'1.25rem'}}>
+        <p className="form-label" style={{marginBottom:'.75rem'}}>How are you feeling?</p>
+        <div className="mood-selector">
+          {MOODS.map(m=><button key={m.v} className={`mood-btn mood-${m.v} ${mood===m.v?'selected':''}`} onClick={()=>setMood(m.v)}>{m.e} {m.l}</button>)}
+        </div>
+      </div>
+      <textarea className="journal-textarea" placeholder="Pour your thoughts here... This is your safe space." value={text} onChange={e=>setText(e.target.value)}/>
+      <div className="flex justify-between items-center mt-sm">
+        <span className="word-count">{text.split(/\s+/).filter(Boolean).length} words</span>
+        <button className="btn btn-primary btn-sm" onClick={save}>Save Entry 💾</button>
+      </div>
+    </>:<>
+      <h3 className="section-title">Your Entries</h3>
+      {entries.length===0?<div className="empty-state"><div className="empty-icon">📖</div><p>No entries yet. Start writing!</p></div>:
+      entries.map(e=><div key={e.id} className="journal-entry" style={{marginBottom:'1rem',cursor:'default'}}>
+        <div className="entry-date">{fmtDate(e.date)} • {e.wordCount} words</div>
+        {e.mood&&<span className="mood-chip">{MOODS.find(m=>m.v===e.mood)?.e} {e.mood}</span>}
+        <p className="entry-content" style={{marginTop:'8px'}}>{e.text}</p>
+      </div>)}
+    </>}
+  </div>;
+}
+
+/* ── REWARDS PAGE ── */
+function RewardsPage({user}){
+  const BADGES=[
+    {id:'first_chat',icon:'💬',name:'First Chat',desc:'Start your first conversation',req:1,field:'chatSessions',pts:50},
+    {id:'streak7',icon:'🔥',name:'7-Day Streak',desc:'Stay active 7 days in a row',req:7,field:'streak',pts:200},
+    {id:'journal10',icon:'📖',name:'10 Journal Entries',desc:'Write 10 journal entries',req:10,field:'journalCount',pts:150},
+    {id:'crisis_survived',icon:'🛡️',name:'Crisis Survived',desc:'Reached out during a difficult time',req:1,field:'crisisCount',pts:100},
+    {id:'mindful_week',icon:'🧘',name:'Mindful Week',desc:'7 days of mindful activity',req:7,field:'streak',pts:200},
+    {id:'voice_explorer',icon:'🎤',name:'Voice Explorer',desc:'Use voice chat feature',req:1,field:'voiceUsed',pts:75},
+    {id:'multilingual',icon:'🌍',name:'Multilingual User',desc:'Chat in a different language',req:1,field:'multiLingualUsed',pts:75},
+    {id:'chat_champion',icon:'🌟',name:'Chat Champion',desc:'Send 20 messages to AI',req:20,field:'chatSessions',pts:100},
+    {id:'journal_master',icon:'✍️',name:'Journal Master',desc:'Write 25 journal entries',req:25,field:'journalCount',pts:300},
+  ];
+  const [confetti,setConfetti]=useState(false);
+  // All rewards unlocked by default — store which ones have been "claimed" for points
+  const [claimed,setClaimed]=useState(()=>LS.get(`mc_rewards_claimed_${user.id}`,[]));
+  const [totalPoints,setTotalPoints]=useState(()=>LS.get(`mc_points_${user.id}`,0));
+  const freshUser=getUsers().find(u=>u.id===user.id)||user;
+
+  const getVal=(field)=>{
+    if(field==='chatSessions'){return LS.get(`mc_chat_${user.id}`,[]).filter(m=>m.role==='user').length}
+    if(field==='journalCount'){return LS.get(`mc_journal_${user.id}`,[]).length}
+    return freshUser[field]||0;
+  };
+  const getProgress=(b)=>Math.min(100,Math.round((getVal(b.field)/b.req)*100));
+  // All badges are unlocked — progress shows completion status
+  const isCompleted=(b)=>getProgress(b)>=100;
+  const isClaimed=(b)=>claimed.includes(b.id);
+
+  const claimPoints=(b)=>{
+    if(isClaimed(b))return;
+    const newClaimed=[...claimed,b.id];
+    const newPts=totalPoints+b.pts;
+    setClaimed(newClaimed);setTotalPoints(newPts);
+    LS.set(`mc_rewards_claimed_${user.id}`,newClaimed);
+    LS.set(`mc_points_${user.id}`,newPts);
+    addToast(`🎉 +${b.pts} points claimed for "${b.name}"!`,'success');
+    setConfetti(true);setTimeout(()=>setConfetti(false),2500);
+  };
+
+  // Auto-award points for activity (chatbot use, journaling, sessions)
+  useEffect(()=>{
+    const chatPts=Math.floor(getVal('chatSessions')*2);
+    const journalPts=Math.floor(getVal('journalCount')*5);
+    const activityPts=chatPts+journalPts;
+    const storedActivity=LS.get(`mc_activity_pts_${user.id}`,0);
+    if(activityPts>storedActivity){
+      const diff=activityPts-storedActivity;
+      const newPts=totalPoints+diff;
+      setTotalPoints(newPts);
+      LS.set(`mc_points_${user.id}`,newPts);
+      LS.set(`mc_activity_pts_${user.id}`,activityPts);
+    }
+  },[]);
+
+  const LEVELS=[{min:0,name:'Seedling 🌱',color:'#74B9FF'},{min:100,name:'Sprout 🌿',color:'#55EFC4'},{min:300,name:'Bloom 🌸',color:'#FD79A8'},{min:600,name:'Flourish 🌳',color:'#FFD93D'},{min:1000,name:'Radiant ✨',color:'#6C63FF'}];
+  const currentLevel=LEVELS.slice().reverse().find(l=>totalPoints>=l.min)||LEVELS[0];
+  const nextLevel=LEVELS[LEVELS.indexOf(currentLevel)+1];
+  const levelProgress=nextLevel?Math.round(((totalPoints-currentLevel.min)/(nextLevel.min-currentLevel.min))*100):100;
+
+  return<div className="rewards-page fade-in">
+    <Confetti active={confetti}/>
+    {/* Points Banner */}
+    <div className="card" style={{marginBottom:'1.5rem',background:'linear-gradient(135deg,rgba(108,99,255,0.15),rgba(0,191,165,0.15))',border:'1px solid rgba(108,99,255,0.3)'}}>
+      <div className="flex justify-between items-center">
+        <div>
+          <div style={{fontSize:13,color:'var(--text3)',fontWeight:600,textTransform:'uppercase',letterSpacing:1}}>Total Points</div>
+          <div style={{fontFamily:'var(--font-display)',fontSize:'2.5rem',color:'var(--primary-light)',lineHeight:1}}>{totalPoints.toLocaleString()} pts</div>
+          <div style={{fontSize:13,color:currentLevel.color,fontWeight:700,marginTop:4}}>{currentLevel.name}</div>
+        </div>
+        <div style={{fontSize:'3rem'}}>🏅</div>
+      </div>
+      {nextLevel&&<>
+        <div style={{fontSize:12,color:'var(--text3)',marginTop:'10px',marginBottom:4}}>Progress to {nextLevel.name}: {levelProgress}%</div>
+        <div className="progress-bar"><div className="progress-fill" style={{width:`${levelProgress}%`}}/></div>
+        <div style={{fontSize:11,color:'var(--text3)',marginTop:4}}>{nextLevel.min-totalPoints} pts to next level</div>
+      </>}
+    </div>
+    <div style={{background:'var(--card)',border:'1px solid var(--border)',borderRadius:'var(--radius)',padding:'1rem',marginBottom:'1.5rem',fontSize:13,color:'var(--text2)'}}>
+      💡 <b>Earn points by:</b> Chatting (+2/msg) • Journaling (+5/entry) • Completing sessions • Claiming badges
+    </div>
+    <h3 className="section-title">🏆 Your Badges</h3>
+    <p className="text-muted mb-lg">All badges are unlocked — complete goals to claim bonus points!</p>
+    {BADGES.map((b)=>{
+      const prog=getProgress(b);const completed=isCompleted(b);const claimed_=isClaimed(b);
+      const val=getVal(b.field);
+      return<div key={b.id} className={`reward-card unlocked`} style={{marginBottom:'.75rem'}}>
+        <div className={`badge-icon unlocked`}>{b.icon}</div>
+        <div style={{flex:1}}>
+          <div className="flex justify-between items-center">
+            <span style={{fontWeight:700}}>{b.name}</span>
+            <span style={{fontSize:12,color:'var(--warn)',fontWeight:700}}>+{b.pts} pts</span>
+          </div>
+          <div className="text-sm text-muted mt-sm">{b.desc}</div>
+          <div className="progress-bar mt-sm"><div className="progress-fill" style={{width:`${prog}%`}}/></div>
+          <div className="flex justify-between items-center mt-sm">
+            <span style={{fontSize:11,color:'var(--text3)'}}>{val} of {b.req} • {prog}%</span>
+            {completed&&!claimed_&&<button className="btn btn-sm" style={{padding:'4px 14px',fontSize:12,background:'linear-gradient(135deg,var(--teal),var(--primary))',color:'#fff',border:'none',borderRadius:'50px',cursor:'pointer'}} onClick={()=>claimPoints(b)}>Claim Points 🎁</button>}
+            {claimed_&&<span style={{fontSize:12,color:'var(--teal)',fontWeight:700}}>✅ Claimed</span>}
+          </div>
+        </div>
+      </div>;
+    })}
+  </div>;
+}
+
+/* ── JOURNEY PAGE ── */
+function JourneyPage({user}){
+  const chartRef=useRef(null);
+  const chartInst=useRef(null);
+  const freshUser=getUsers().find(u=>u.id===user.id)||user;
+  const journals=LS.get(`mc_journal_${user.id}`,[]);
+  const chats=LS.get(`mc_chat_${user.id}`,[]);
+  const MOOD_COLORS={happy:'#FFD93D',sad:'#74B9FF',anxious:'#FD79A8',angry:'#FF7675',calm:'#55EFC4'};
+  const daysActive=Math.max(1,Math.round((Date.now()-new Date(freshUser.createdAt))/(1000*60*60*24)));
+  const timeline=[
+    ...journals.map(j=>({type:'journal',date:j.date,label:`📖 Journal: "${j.text.slice(0,40)}..."`,mood:j.mood})),
+    ...chats.filter(m=>m.role==='user').slice(-5).map(m=>({type:'chat',date:m.time,label:`💬 Chat: "${m.text.slice(0,40)}..."`})),
+  ].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,15);
+  const moodData=journals.slice(-7).reverse().map(j=>({mood:j.mood,date:fmtDate(j.date)}));
+
+  useEffect(()=>{
+    if(!chartRef.current||moodData.length===0)return;
+    if(chartInst.current)chartInst.current.destroy();
+    const moodNum={happy:5,calm:4,anxious:3,sad:2,angry:1};
+    chartInst.current=new Chart(chartRef.current,{
+      type:'line',
+      data:{labels:moodData.map(d=>d.date),datasets:[{label:'Mood',data:moodData.map(d=>moodNum[d.mood]||3),borderColor:'#6C63FF',backgroundColor:'rgba(108,99,255,0.1)',tension:0.4,fill:true,pointBackgroundColor:'#00BFA5',pointRadius:6}]},
+      options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{min:1,max:5,ticks:{callback:v=>['','😠','😢','😰','😌','😊'][v]||''},grid:{color:'rgba(255,255,255,0.05)'}},x:{grid:{color:'rgba(255,255,255,0.05)'}}}},
+    });
+    return()=>{if(chartInst.current)chartInst.current.destroy()};
+  },[journals.length]);
+
+  return<div className="journey-page fade-in">
+    <div className="card-grid" style={{marginBottom:'1.5rem'}}>
+      {[{n:daysActive,l:'Days Active'},{n:journals.length,l:'Journal Entries'},{n:freshUser.chatSessions||0,l:'Chat Sessions'}].map(s=><div key={s.l} className="stat-card"><div className="stat-num-big">{s.n}</div><div className="stat-label-sm">{s.l}</div></div>)}
+    </div>
+    {moodData.length>0&&<div className="chart-container mb-lg"><h4 className="fw-600 mb-md">Mood Trend (Last 7 Entries)</h4><canvas ref={chartRef}/></div>}
+    <h3 className="section-title">Your Timeline</h3>
+    {timeline.length===0?<div className="empty-state"><div className="empty-icon">🗺️</div><p>Start chatting and journaling to see your journey!</p></div>:
+    <div className="timeline">
+      {timeline.map((item,i)=><div key={i} className="timeline-item">
+        <div className={`timeline-dot ${item.mood?'milestone':''}`}/>
+        <div className="card card-sm">
+          <div className="text-xs text-muted">{fmtDate(item.date)}</div>
+          <div className="text-sm mt-sm">{item.label}</div>
+          {item.mood&&<span className="mood-chip" style={{color:MOOD_COLORS[item.mood]}}>{item.mood}</span>}
+        </div>
+      </div>)}
+    </div>}
+  </div>;
+}
+
+/* ── SETTINGS PAGE ── */
+function SettingsPage({user,onUpdate,darkMode,setDarkMode,lang,setLang}){
+  const [form,setForm]=useState({name:user.name||'',email:user.email||'',password:'',age:user.age||'',mobile:user.mobile||''});
+  const [notifs,setNotifs]=useState(LS.get('mc_notifs',true));
+  const set=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const save=()=>{
+    const updated={...user,...form};saveUser(updated);onUpdate(updated);
+    addToast('Profile updated!','success');
+  };
+  const LANGS=[{v:'en',l:'English'},{v:'ta',l:'Tamil'},{v:'hi',l:'Hindi'},{v:'es',l:'Español'},{v:'fr',l:'Français'},{v:'ar',l:'العربية'}];
+  return<div className="settings-page fade-in">
+    <h3 className="section-title">⚙️ Settings</h3>
+    <div className="settings-section">
+      <h4>Profile</h4>
+      <div className="form-row"><div className="form-group"><label className="form-label">Name</label><input className="form-input" value={form.name} onChange={e=>set('name',e.target.value)}/></div>
+      <div className="form-group"><label className="form-label">Age</label><input className="form-input" type="number" value={form.age} onChange={e=>set('age',e.target.value)}/></div></div>
+      <div className="form-group"><label className="form-label">Email</label><input className="form-input" type="email" value={form.email} onChange={e=>set('email',e.target.value)}/></div>
+      <div className="form-row"><div className="form-group"><label className="form-label">New Password</label><input className="form-input" type="password" placeholder="Leave blank to keep" value={form.password} onChange={e=>set('password',e.target.value)}/></div>
+      <div className="form-group"><label className="form-label">Mobile</label><input className="form-input" value={form.mobile} onChange={e=>set('mobile',e.target.value)}/></div></div>
+      <button className="btn btn-primary btn-sm mt-sm" onClick={save}>Save Changes</button>
+    </div>
+    <div className="settings-section">
+      <h4>Preferences</h4>
+      <div className="settings-row"><span className="fw-600">Language</span><select className="lang-select" value={lang} onChange={e=>setLang(e.target.value)}>{LANGS.map(l=><option key={l.v} value={l.v}>{l.l}</option>)}</select></div>
+      <div className="settings-row"><span className="fw-600">Dark Mode</span><div className={`toggle ${darkMode?'on':''}`} onClick={()=>setDarkMode(d=>!d)}/></div>
+      <div className="settings-row"><span className="fw-600">Notifications</span><div className={`toggle ${notifs?'on':''}`} onClick={()=>{setNotifs(n=>!n);LS.set('mc_notifs',!notifs)}}/></div>
+    </div>
+  </div>;
+}
+
+/* ── PATIENT APPOINTMENTS PAGE ── */
+function PatientAppointmentsPage({user}){
+  const [appts,setAppts]=useState(()=>LS.get('mc_appointments',[]));
+  const [showBook,setShowBook]=useState(false);
+  const [form,setForm]=useState({doctorId:'',date:'',time:'10:00',notes:''});
+  const set=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const myAppts=appts.filter(a=>a.patientId===user.id);
+  const allDoctors=getUsers().filter(u=>u.role==='doctor');
+  const STATUS_COLORS={pending:'badge-pending',confirmed:'badge-confirmed',completed:'badge-completed'};
+
+  // Therapist allocation from doctor module
+  const allocs=LS.get('mc_therapist_allocs',{});
+  const THERAPISTS=[
+    {id:'t1',name:'Dr. Priya Ramesh',spec:'CBT & Anxiety',exp:'12 yrs',rating:4.9,available:true},
+    {id:'t2',name:'Dr. Michael Chen',spec:'Trauma & PTSD',exp:'8 yrs',rating:4.8,available:true},
+    {id:'t3',name:'Dr. Ananya Nair',spec:'Adolescent Psychology',exp:'15 yrs',rating:4.9,available:false},
+    {id:'t4',name:'Dr. James Morrison',spec:'Addiction & Recovery',exp:'10 yrs',rating:4.7,available:true},
+    {id:'t5',name:'Dr. Leila Hassan',spec:'Depression & Mood',exp:'7 yrs',rating:4.8,available:true},
+  ];
+  const assignedThId=allocs[user.id];
+  const assignedTh=assignedThId?THERAPISTS.find(t=>t.id===assignedThId):null;
+
+  const bookAppt=()=>{
+    if(!form.doctorId||!form.date){addToast('Select a doctor and date','error');return}
+    const doc=allDoctors.find(d=>d.id===form.doctorId);
+    const a={id:uid(),patientId:user.id,patientName:user.name,...form,doctorName:doc?.name||'Doctor',status:'pending',createdAt:now(),patientConfirmed:false};
+    const updated=[...appts,a];setAppts(updated);LS.set('mc_appointments',updated);
+    setShowBook(false);setForm({doctorId:'',date:'',time:'10:00',notes:''});
+    addToast('Appointment request sent! 📅','success');
+  };
+
+  const confirmAppt=(id)=>{
+    const updated=appts.map(a=>a.id===id?{...a,patientConfirmed:true,status:'confirmed'}:a);
+    setAppts(updated);LS.set('mc_appointments',updated);
+    addToast('Appointment confirmed! ✅','success');
+  };
+
+  return<div className="journal-page fade-in">
+    <div className="flex justify-between items-center" style={{marginBottom:'1.5rem'}}>
+      <h3 className="section-title" style={{margin:0}}>📅 My Appointments</h3>
+      <button className="btn btn-primary btn-sm" onClick={()=>setShowBook(s=>!s)}>+ Book Appointment</button>
+    </div>
+
+    {/* Assigned Therapist Banner */}
+    {assignedTh&&<div className="card" style={{marginBottom:'1.25rem',background:'linear-gradient(135deg,rgba(0,191,165,0.1),rgba(108,99,255,0.1))',border:'1px solid rgba(0,191,165,0.3)'}}>
+      <div className="fw-700 mb-sm" style={{color:'var(--teal)'}}>🧑‍⚕️ Your Assigned Therapist</div>
+      <div className="fw-600">{assignedTh.name}</div>
+      <div className="text-sm text-muted">{assignedTh.spec} • {assignedTh.exp} • ⭐ {assignedTh.rating}</div>
+    </div>}
+
+    {/* Book Form */}
+    {showBook&&<div className="card" style={{marginBottom:'1.5rem'}}>
+      <h4 className="fw-700 mb-md">Request New Appointment</h4>
+      {allDoctors.length===0?<p className="text-muted text-sm">No doctors registered yet. Please wait for a doctor to join.</p>:<>
+        <div className="form-group"><label className="form-label">Select Doctor</label>
+          <select className="form-input form-select" value={form.doctorId} onChange={e=>set('doctorId',e.target.value)}>
+            <option value="">Choose a doctor...</option>
+            {allDoctors.map(d=><option key={d.id} value={d.id}>Dr. {d.name} — {d.specialization||'Therapist'}</option>)}
+          </select>
+        </div>
+        <div className="form-row">
+          <div className="form-group"><label className="form-label">Preferred Date</label><input className="form-input" type="date" value={form.date} onChange={e=>set('date',e.target.value)} min={new Date().toISOString().split('T')[0]}/></div>
+          <div className="form-group"><label className="form-label">Preferred Time</label><input className="form-input" type="time" value={form.time} onChange={e=>set('time',e.target.value)}/></div>
+        </div>
+        <div className="form-group"><label className="form-label">Notes (optional)</label><input className="form-input" placeholder="Reason for appointment..." value={form.notes} onChange={e=>set('notes',e.target.value)}/></div>
+        <div className="flex gap-sm">
+          <button className="btn btn-primary btn-sm" onClick={bookAppt}>Send Request</button>
+          <button className="btn btn-secondary btn-sm" onClick={()=>setShowBook(false)}>Cancel</button>
+        </div>
+      </>}
+    </div>}
+
+    {/* Available Doctors */}
+    {allDoctors.length>0&&<><h4 className="fw-600 mb-md" style={{color:'var(--text2)'}}>Available Doctors</h4>
+    <div style={{marginBottom:'1.5rem'}}>
+      {allDoctors.map(d=><div key={d.id} className="appt-slot" style={{flexDirection:'column',alignItems:'flex-start',gap:8}}>
+        <div className="flex justify-between items-center full-width">
+          <div>
+            <div className="fw-700">Dr. {d.name}</div>
+            <div className="text-sm text-muted">{d.specialization||'Therapist'}</div>
+          </div>
+          <span style={{fontSize:12,color:'var(--success)',fontWeight:700}}>● Available</span>
+        </div>
+        <div className="text-xs text-muted">📧 {d.email}{d.mobile&&` • 📞 ${d.mobile}`}</div>
+      </div>)}
+    </div></>}
+
+    {/* My Appointments */}
+    <h4 className="fw-600 mb-md" style={{color:'var(--text2)'}}>My Appointments ({myAppts.length})</h4>
+    {myAppts.length===0?<div className="empty-state"><div className="empty-icon">📅</div><p>No appointments yet. Book one above!</p></div>:
+    myAppts.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(a=>{
+      const doc=allDoctors.find(d=>d.id===a.doctorId);
+      return<div key={a.id} className="appt-slot" style={{flexDirection:'column',alignItems:'flex-start',gap:'10px'}}>
+        <div className="flex justify-between items-center full-width">
+          <div>
+            <div className="fw-700">Dr. {doc?.name||a.doctorName||'Your Doctor'}</div>
+            <div className="text-sm text-muted">{doc?.specialization||'Therapist'}</div>
+          </div>
+          <span className={`badge-status ${STATUS_COLORS[a.status]||'badge-pending'}`}>{a.status}</span>
+        </div>
+        <div style={{background:'var(--bg3)',borderRadius:'8px',padding:'10px 14px',width:'100%'}}>
+          <div className="text-sm"><span className="fw-600">📆 Date:</span> {a.date} at {a.time}</div>
+          {a.notes&&<div className="text-sm mt-sm"><span className="fw-600">📝 Notes:</span> {a.notes}</div>}
+          {doc&&<><div className="text-sm mt-sm"><span className="fw-600">📧 Email:</span> {doc.email}</div>
+          {doc.mobile&&<div className="text-sm mt-sm"><span className="fw-600">📞 Mobile:</span> {doc.mobile}</div>}</>}
+        </div>
+        {a.status==='confirmed'&&!a.patientConfirmed&&<button className="btn btn-sm" style={{background:'linear-gradient(135deg,var(--success),var(--teal))',color:'#fff',border:'none',borderRadius:'50px',cursor:'pointer',padding:'8px 20px',fontWeight:600}} onClick={()=>confirmAppt(a.id)}>✅ Confirm My Attendance</button>}
+        {a.status==='confirmed'&&a.patientConfirmed&&<div style={{background:'rgba(82,212,128,0.1)',border:'1px solid var(--success)',borderRadius:'8px',padding:'8px 14px',width:'100%',fontSize:13,color:'var(--success)'}}>✅ You confirmed — please attend on time</div>}
+        {a.status==='completed'&&<div style={{background:'rgba(108,99,255,0.1)',border:'1px solid var(--primary)',borderRadius:'8px',padding:'8px 14px',width:'100%',fontSize:13,color:'var(--primary-light)'}}>🎉 Session completed! Check your Journey tab.</div>}
+      </div>;
+    })}
+  </div>;
+}
+
+/* ── PATIENT DASHBOARD ── */
+function PatientDashboard({user:initUser,onLogout}){
+  const [page,setPage]=useState('chat');
+  const [user,setUser]=useState(initUser);
+  const [darkMode,setDarkMode]=useState(LS.get('mc_dark',true));
+  const [lang,setLang]=useState(LS.get('mc_lang','en'));
+
+  useEffect(()=>{
+    document.body.className=darkMode?'':'light';LS.set('mc_dark',darkMode);
+  },[darkMode]);
+  useEffect(()=>{LS.set('mc_lang',lang)},[lang]);
+
+  const NAV=[{k:'chat',l:'Chat',i:Icon.chat},{k:'journal',l:'Journal',i:Icon.journal},{k:'rewards',l:'Rewards',i:Icon.rewards},{k:'appts',l:'Appts',i:Icon.appointments},{k:'journey',l:'Journey',i:Icon.journey},{k:'settings',l:'Settings',i:Icon.settings}];
+  const pages={chat:<ChatPage user={user} lang={lang}/>,journal:<JournalPage user={user}/>,rewards:<RewardsPage user={user}/>,appts:<PatientAppointmentsPage user={user}/>,journey:<JourneyPage user={user}/>,settings:<SettingsPage user={user} onUpdate={setUser} darkMode={darkMode} setDarkMode={setDarkMode} lang={lang} setLang={setLang}/>};
+
+  return<div className="patient-layout">
+    <div className="patient-content" style={{animation:'fadeIn 0.4s both'}}>
+      {pages[page]}
+    </div>
+    <nav className="bottom-nav">
+      {NAV.map(n=><button key={n.k} className={`nav-item ${page===n.k?'active':''}`} onClick={()=>setPage(n.k)}>
+        {n.i}<span>{n.l}</span><div className="nav-dot"/>
+      </button>)}
+      <button className="nav-item" onClick={onLogout}>{Icon.logout}<span>Logout</span></button>
+    </nav>
+  </div>;
+}
+
+/* ── DOCTOR DASHBOARD ── */
+function DoctorDashboard({user,onLogout}){
+  const [page,setPage]=useState('dashboard');
+  const [darkMode,setDarkMode]=useState(LS.get('mc_dark',true));
+  const allUsers=getUsers().filter(u=>u.role==='patient');
+  const crisisAlerts=LS.get('mc_crisis_alerts',[]);
+  const appointments=LS.get('mc_appointments',[]);
+
+  useEffect(()=>{document.body.className=darkMode?'':'light';LS.set('mc_dark',darkMode)},[darkMode]);
+
+  const NAV=[{k:'dashboard',l:'Dashboard',i:Icon.dashboard},{k:'patients',l:'Patients',i:Icon.patients},{k:'appointments',l:'Appointments',i:Icon.appointments},{k:'crisis',l:'Crisis',i:Icon.crisis},{k:'therapists',l:'Therapists',i:Icon.therapist}];
+
+  return<div className="doctor-layout">
+    <aside className="sidebar">
+      <div className="sidebar-logo">⚕️ NeuroBloom</div>
+      <nav className="sidebar-nav">
+        {NAV.map(n=><button key={n.k} className={`sidebar-item ${page===n.k?'active':''}`} onClick={()=>setPage(n.k)}>{n.i}{n.l}</button>)}
+      </nav>
+      <div className="divider"/>
+      <button className="sidebar-item" style={{marginTop:'auto'}} onClick={()=>setDarkMode(d=>!d)}>{darkMode?Icon.sun:Icon.moon}{darkMode?'Light Mode':'Dark Mode'}</button>
+      <button className="sidebar-item" onClick={onLogout} style={{color:'var(--danger)'}}>{Icon.logout}Logout</button>
+    </aside>
+    <main className="doctor-content fade-in" key={page}>
+      {page==='dashboard'&&<DoctorHome user={user} patients={allUsers} crisisAlerts={crisisAlerts} appointments={appointments}/>}
+      {page==='patients'&&<PatientsPage patients={allUsers}/>}
+      {page==='appointments'&&<AppointmentsPage user={user} patients={allUsers}/>}
+      {page==='crisis'&&<CrisisPage alerts={crisisAlerts} patients={allUsers}/>}
+      {page==='therapists'&&<TherapistsPage patients={allUsers}/>}
+    </main>
+  </div>;
+}
+
+function DoctorHome({user,patients,crisisAlerts,appointments}){
+  const todayAppts=appointments.filter(a=>new Date(a.date).toDateString()===new Date().toDateString());
+  const crisisPatients=patients.filter(p=>p.crisisTriggered);
+  return<div className="fade-in">
+    <div className="page-header"><h2>Welcome back, Dr. {user.name} 👋</h2><p>Here's your overview for today</p></div>
+    <div className="card-grid" style={{marginBottom:'2rem'}}>
+      {[{n:patients.length,l:'Total Patients',e:'👥'},{n:todayAppts.length,l:'Appointments Today',e:'📅'},{n:crisisAlerts.length,l:'Crisis Alerts',e:'🚨'},{n:crisisPatients.length,l:'At-Risk Patients',e:'⚠️'}].map(s=><div key={s.l} className="stat-card">
+        <div style={{fontSize:'1.5rem',marginBottom:'.5rem'}}>{s.e}</div>
+        <div className="stat-num-big">{s.n}</div><div className="stat-label-sm">{s.l}</div>
+      </div>)}
+    </div>
+    {crisisAlerts.slice(-3).reverse().length>0&&<><h3 className="section-title">🚨 Recent Crisis Alerts</h3>
+    {crisisAlerts.slice(-3).reverse().map(a=><div key={a.id} className="crisis-alert-item" style={{marginBottom:'.75rem'}}>
+      <div className="flex justify-between items-center mb-sm"><span className="fw-700">🚨 {a.patientName}</span><span className="text-xs text-muted">{fmt(a.time)}</span></div>
+      <div className="text-sm text-muted" style={{marginBottom:'8px'}}>"{a.snippet}..."</div>
+      <div style={{background:'rgba(0,0,0,0.25)',borderRadius:'8px',padding:'8px 12px',fontSize:12,marginBottom:'10px',lineHeight:1.8}}>
+        <div>📧 <b>Email:</b> {a.patientEmail||'N/A'}</div>
+        <div>📞 <b>Mobile:</b> {a.patientMobile||'N/A'}</div>
+      </div>
+      <button className="btn btn-danger btn-sm" onClick={()=>addToast(`📞 Calling ${a.patientName} at ${a.patientMobile||'N/A'}...`,'info')}>📞 Contact Now</button>
+    </div>)}</>}
+  </div>;
+}
+
+function PatientsPage({patients}){
+  const [selected,setSelected]=useState(null);
+  if(selected){
+    const journals=LS.get(`mc_journal_${selected.id}`,[]);
+    return<div className="fade-in">
+      <button className="back-btn" onClick={()=>setSelected(null)}>← All Patients</button>
+      <div className="page-header"><h2>{selected.name}</h2><p>{selected.email} • {selected.gender} • Age {selected.age}</p></div>
+      {selected.crisisTriggered&&<div className="crisis-banner" style={{marginBottom:'1.5rem',marginLeft:0,marginRight:0}}><h4>⚠️ Crisis Alert on Record</h4><p>This patient has triggered crisis detection. Monitor closely.</p></div>}
+      <div className="card-grid" style={{marginBottom:'1.5rem'}}>
+        {[{n:selected.chatSessions||0,l:'Chat Sessions'},{n:selected.journalCount||0,l:'Journal Entries'},{n:selected.streak||0,l:'Day Streak'}].map(s=><div key={s.l} className="stat-card"><div className="stat-num-big">{s.n}</div><div className="stat-label-sm">{s.l}</div></div>)}
+      </div>
+      <h3 className="section-title">Recent Journal Entries</h3>
+      {journals.length===0?<div className="empty-state"><div className="empty-icon">📖</div><p>No journal entries yet</p></div>:
+      journals.slice(0,5).map(e=><div key={e.id} className="journal-entry" style={{marginBottom:'1rem'}}><div className="entry-date">{fmtDate(e.date)} • {e.wordCount} words</div>{e.mood&&<span className="mood-chip">{e.mood}</span>}<p className="entry-content" style={{marginTop:8}}>{e.text}</p></div>)}
+    </div>;
+  }
+  return<div className="fade-in">
+    <div className="page-header"><h2>Patients Overview</h2><p>{patients.length} patients registered</p></div>
+    {patients.length===0?<div className="empty-state"><div className="empty-icon">👥</div><p>No patients registered yet</p></div>:
+    patients.map(p=><div key={p.id} className="patient-row" style={{marginBottom:'.75rem'}} onClick={()=>setSelected(p)}>
+      <div className="patient-avatar">{p.name?.[0]?.toUpperCase()||'P'}</div>
+      <div style={{flex:1}}>
+        <div className="flex justify-between items-center">
+          <span className="fw-700">{p.name}</span>
+          {p.crisisTriggered&&<span className="crisis-flag">🚨 Crisis</span>}
+        </div>
+        <div className="text-sm text-muted">{p.email} • Last active: {fmtDate(p.lastActive||p.createdAt)}</div>
+        <div className="text-xs text-muted mt-sm">Sessions: {p.chatSessions||0} • Journals: {p.journalCount||0}</div>
+      </div>
+      <span style={{color:'var(--text3)'}}>›</span>
+    </div>)}
+  </div>;
+}
+
+function AppointmentsPage({user,patients}){
+  const [appts,setAppts]=useState(()=>LS.get('mc_appointments',[]));
+  const [form,setForm]=useState({patientId:'',date:'',time:'09:00',notes:''});
+  const [showForm,setShowForm]=useState(false);
+  const set=(k,v)=>setForm(p=>({...p,[k]:v}));
+  const book=()=>{
+    if(!form.patientId||!form.date){addToast('Select patient and date','error');return}
+    const a={id:uid(),doctorId:user.id,doctorName:user.name,...form,status:'pending',createdAt:now()};
+    const updated=[...appts,a];setAppts(updated);LS.set('mc_appointments',updated);
+    setShowForm(false);setForm({patientId:'',date:'',time:'09:00',notes:''});
+    addToast('Appointment booked!','success');
+  };
+  const STATUS_COLORS={pending:'badge-pending',confirmed:'badge-confirmed',completed:'badge-completed'};
+  const changeStatus=(id,status)=>{const updated=appts.map(a=>a.id===id?{...a,status}:a);setAppts(updated);LS.set('mc_appointments',updated);addToast(`Status updated to ${status}`,'success')};
+  const myAppts=appts.filter(a=>a.doctorId===user.id);
+  return<div className="fade-in">
+    <div className="flex justify-between items-center" style={{marginBottom:'2rem'}}>
+      <div className="page-header" style={{margin:0}}><h2>Appointments</h2><p>{myAppts.length} total</p></div>
+      <button className="btn btn-primary btn-sm" onClick={()=>setShowForm(s=>!s)}>+ Book Slot</button>
+    </div>
+    {showForm&&<div className="card" style={{marginBottom:'1.5rem'}}>
+      <h4 className="fw-700 mb-md">New Appointment</h4>
+      <div className="form-row">
+        <div className="form-group"><label className="form-label">Patient</label>
+          <select className="form-input form-select" value={form.patientId} onChange={e=>set('patientId',e.target.value)}>
+            <option value="">Select patient</option>{patients.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </div>
+        <div className="form-group"><label className="form-label">Date</label><input className="form-input" type="date" value={form.date} onChange={e=>set('date',e.target.value)}/></div>
+      </div>
+      <div className="form-row">
+        <div className="form-group"><label className="form-label">Time</label><input className="form-input" type="time" value={form.time} onChange={e=>set('time',e.target.value)}/></div>
+        <div className="form-group"><label className="form-label">Notes</label><input className="form-input" placeholder="Session notes..." value={form.notes} onChange={e=>set('notes',e.target.value)}/></div>
+      </div>
+      <button className="btn btn-primary btn-sm" onClick={book}>Confirm Booking</button>
+    </div>}
+    {myAppts.length===0?<div className="empty-state"><div className="empty-icon">📅</div><p>No appointments yet</p></div>:
+    myAppts.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(a=>{
+      const pat=patients.find(p=>p.id===a.patientId);
+      return<div key={a.id} className="appt-slot">
+        <div>
+          <div className="fw-600">{pat?.name||'Unknown Patient'}</div>
+          <div className="text-sm text-muted">{a.date} at {a.time}{a.notes&&` — ${a.notes}`}</div>
+        </div>
+        <div className="flex gap-sm items-center">
+          <span className={`badge-status ${STATUS_COLORS[a.status]}`}>{a.status}</span>
+          <select className="lang-select" style={{fontSize:11}} value={a.status} onChange={e=>changeStatus(a.id,e.target.value)}>
+            <option value="pending">Pending</option><option value="confirmed">Confirm</option><option value="completed">Complete</option>
+          </select>
+        </div>
+      </div>;
+    })}
+  </div>;
+}
+
+function CrisisPage({alerts,patients}){
+  return<div className="fade-in">
+    <div className="page-header"><h2>🚨 Crisis Alert Feed</h2><p>Real-time patient crisis notifications</p></div>
+    {alerts.length===0?<div className="empty-state"><div className="empty-icon">🛡️</div><p>No crisis alerts — all patients are safe</p></div>:
+    alerts.slice().reverse().map(a=>{
+      return<div key={a.id} className="crisis-alert-item" style={{marginBottom:'1rem'}}>
+        <div className="flex justify-between items-center mb-sm">
+          <span className="fw-700 text-danger">🚨 {a.patientName}</span>
+          <span className="text-xs text-muted">{fmt(a.time)}</span>
+        </div>
+        <div className="text-sm" style={{marginBottom:'10px'}}>"{a.snippet}..."</div>
+        <div style={{background:'rgba(0,0,0,0.25)',borderRadius:'8px',padding:'10px 14px',fontSize:13,lineHeight:1.9,marginBottom:'10px'}}>
+          <div>📧 <b>Email:</b> {a.patientEmail||'N/A'}</div>
+          <div>📞 <b>Mobile:</b> {a.patientMobile||'N/A'}</div>
+        </div>
+        <button className="btn btn-danger btn-sm" onClick={()=>addToast(`📞 Calling ${a.patientName} at ${a.patientMobile||'N/A'}...`,'info')}>📞 Contact Now</button>
+      </div>;
+    })}
+  </div>;
+}
+
+function TherapistsPage({patients}){
+  const THERAPISTS=[
+    {id:'t1',name:'Dr. Priya Ramesh',spec:'CBT & Anxiety',exp:'12 yrs',rating:4.9,available:true},
+    {id:'t2',name:'Dr. Michael Chen',spec:'Trauma & PTSD',exp:'8 yrs',rating:4.8,available:true},
+    {id:'t3',name:'Dr. Ananya Nair',spec:'Adolescent Psychology',exp:'15 yrs',rating:4.9,available:false},
+    {id:'t4',name:'Dr. James Morrison',spec:'Addiction & Recovery',exp:'10 yrs',rating:4.7,available:true},
+    {id:'t5',name:'Dr. Leila Hassan',spec:'Depression & Mood',exp:'7 yrs',rating:4.8,available:true},
+  ];
+  const [allocs,setAllocs]=useState(()=>LS.get('mc_therapist_allocs',{}));
+  const assign=(patientId,therapistId)=>{
+    const updated={...allocs,[patientId]:therapistId};setAllocs(updated);LS.set('mc_therapist_allocs',updated);
+    addToast('Therapist assigned!','success');
+  };
+  return<div className="fade-in">
+    <div className="page-header"><h2>Therapist Allocation</h2><p>Assign patients to available therapists</p></div>
+    <h3 className="section-title">Available Therapists</h3>
+    {THERAPISTS.map(th=><div key={th.id} className="therapist-card">
+      <div>
+        <div className="fw-700">{th.name}</div>
+        <div className="text-sm text-muted">{th.spec} • {th.exp} experience</div>
+        <div className="text-xs mt-sm">⭐ {th.rating} • {th.available?<span style={{color:'var(--success)'}}>● Available</span>:<span style={{color:'var(--danger)'}}>● Unavailable</span>}</div>
+      </div>
+      <select className="lang-select" disabled={!th.available} onChange={e=>{if(e.target.value)assign(e.target.value,th.id)}} defaultValue="">
+        <option value="">Assign patient</option>{patients.map(p=><option key={p.id} value={p.id}>{p.name}{allocs[p.id]===th.id?' (current)':''}</option>)}
+      </select>
+    </div>)}
+    {patients.filter(p=>allocs[p.id]).length>0&&<><h3 className="section-title mt-lg">Current Allocations</h3>
+    {patients.filter(p=>allocs[p.id]).map(p=>{
+      const th=THERAPISTS.find(t=>t.id===allocs[p.id]);
+      return<div key={p.id} className="appt-slot"><div className="fw-600">{p.name}</div><div className="text-sm text-muted">→ {th?.name}</div></div>;
+    })}</>}
+  </div>;
+}
+
+/* ── APP ROOT ── */
+function App(){
+  const [screen,setScreen]=useState('landing');
+  const [role,setRole]=useState('');
+  const [authUser,setAuthUser]=useState(()=>{const s=LS.get('mc_session');return s});
+  const [loading,setLoading]=useState(false);
+  const [darkMode,setDarkMode]=useState(LS.get('mc_dark',true));
+
+  useEffect(()=>{document.body.className=darkMode?'':'light'},[darkMode]);
+  useEffect(()=>{if(authUser)setScreen(authUser.role==='doctor'?'doctor':'patient')},[]);
+
+  const navigate=(s,delay=300)=>{
+    setLoading(true);setTimeout(()=>{setScreen(s);setLoading(false)},delay);
+  };
+  const handleAuth=(u)=>{LS.set('mc_session',u);setAuthUser(u);navigate(u.role==='doctor'?'doctor':'patient',200)};
+  const handleLogout=()=>{LS.set('mc_session',null);setAuthUser(null);navigate('landing',100);addToast('Logged out successfully','info')};
+
+  if(loading)return<div style={{height:'100vh',display:'flex',alignItems:'center',justifyContent:'center',flexDirection:'column',gap:'1rem'}}><div className="spinner"/><p style={{color:'var(--text3)',fontSize:14}}>Loading...</p></div>;
+
+  return<>
+    <ToastContainer/>
+    {screen==='landing'&&<Landing onContinue={()=>navigate('select')}/>}
+    {screen==='select'&&<ModuleSelect onSelect={r=>{setRole(r);navigate('auth')}}/>}
+    {screen==='auth'&&<AuthPage role={role} onAuth={handleAuth} onBack={()=>navigate('select')}/>}
+    {screen==='patient'&&authUser&&<PatientDashboard user={authUser} onLogout={handleLogout}/>}
+    {screen==='doctor'&&authUser&&<DoctorDashboard user={authUser} onLogout={handleLogout}/>}
+  </>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
